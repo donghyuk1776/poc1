@@ -20,11 +20,15 @@ DATA_FILE = "contacts.json"
 # 파일 입출력 (json_poc.py의 load/dump 패턴 재사용)
 # ----------------------------
 def load_contacts():
-    """JSON 파일에서 연락처 목록을 읽어온다. 파일이 없으면 빈 리스트를 반환."""
+    """JSON 파일에서 연락처 목록을 읽어온다. 파일이 없거나 손상된 경우 빈 리스트를 반환."""
     if not os.path.exists(DATA_FILE):
         return []
     with open(DATA_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+        try:
+            return json.load(f)
+        except json.JSONDecodeError:
+            print(f"경고: '{DATA_FILE}' 파일이 손상되어 읽을 수 없습니다. 빈 목록으로 시작합니다.")
+            return []
 
 
 def save_contacts(contacts):
